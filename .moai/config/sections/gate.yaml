@@ -16,7 +16,12 @@ gate:
   # Disable individual steps by step name (e.g. "mypy", "dotnet format",
   # "pytest"). Note the inverted convention: an entry whose value is FALSE
   # skips that step. Omit the section entirely to run every detected step.
-  disabled_steps: {}
+  # 이 프로젝트는 uv venv(.venv)에서 테스트한다. moai gate 는 PATH 의
+  # 시스템 pytest 를 쓰는데 거기엔 numpy/faiss 가 없어 항상 실패하므로,
+  # gate 의 pytest 단계는 끄고 커밋 전 `.venv/bin/python -m pytest` 로 검증한다.
+  # (value=false → 해당 스텝 skip. gate.yaml 주석의 역방향 규칙)
+  disabled_steps:
+    pytest: false
   timeouts:
     vet: 30
     lint: 60
