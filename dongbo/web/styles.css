@@ -23,10 +23,10 @@
           "Consolas", "D2Coding", "Noto Sans Mono CJK KR", "Nanum Gothic Coding", monospace;
   --serif: "Noto Serif CJK KR", "Nanum Myeongjo", "AppleMyungjo", "SimSun", serif;
 
-  --fs:   12.5px;
-  --fs-s: 11px;
-  --fs-l: 14px;
-  --row:  26px;
+  --fs:   16px;    /* +28% */
+  --fs-s: 14px;
+  --fs-l: 18px;
+  --row:  33px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -64,13 +64,13 @@ input { width: 100%; }
 .topbar {
   flex: 0 0 auto;
   display: flex; align-items: stretch; justify-content: space-between;
-  height: 46px;
+  height: 54px;
   border-bottom: 1px solid var(--line);
   background: var(--bg-1);
   padding-left: 16px;
 }
 .brand { display: flex; align-items: baseline; gap: 12px; align-self: center; }
-.brand-mark { font-family: var(--serif); font-size: 19px; letter-spacing: 3px; color: var(--ink-hi); }
+.brand-mark { font-family: var(--serif); font-size: 24px; letter-spacing: 3px; color: var(--ink-hi); }
 .brand-sub  { font-size: var(--fs-s); letter-spacing: 2.5px; color: var(--ink-dim); }
 
 .topbar-right { display: flex; align-items: stretch; gap: 0; }
@@ -156,7 +156,7 @@ input { width: 100%; }
 .crumbs {
   flex: 0 0 auto;
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  min-height: 38px; padding: 6px 16px;
+  min-height: 44px; padding: 8px 16px;
   border-bottom: 1px solid var(--line);
   background: var(--bg-1);
 }
@@ -310,7 +310,7 @@ input { width: 100%; }
 .stats-wrap { flex: 1 1 auto; overflow-y: auto; padding: 18px 20px; }
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: 22px; }
 .stat-cell { background: var(--bg-1); padding: 12px 14px; }
-.stat-cell .n { font-size: 22px; color: var(--ink-hi); }
+.stat-cell .n { font-size: 28px; color: var(--ink-hi); }
 .stat-cell .l { font-size: var(--fs-s); letter-spacing: 1px; color: var(--ink-mut); margin-top: 3px; }
 .stat-h { font-size: var(--fs-s); letter-spacing: 3px; color: var(--ink-mut); margin: 0 0 10px; }
 .kv { display: grid; grid-template-columns: 280px 1fr; gap: 4px 14px; font-size: var(--fs-s); margin-bottom: 22px; }
