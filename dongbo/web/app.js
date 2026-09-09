@@ -161,9 +161,12 @@ function wireSearch() {
     if (e.key === 'Enter') {
       e.preventDefault();
       const cur = $('#ac .ac-item.is-cur');
-      if (cur) { pickAc(cur); return; }
-      addChip(input.value.trim()); input.value = ''; hideAc();
-      if (S.mode === 'name') runSearch();
+      if (cur) { pickAc(cur); return; }        // 화살표로 고른 항목 → pickAc
+      hideAc();
+      if (S.mode === 'name') { runSearch(); return; }   // 처방명: 입력값 그대로 검색
+      if (input.value.trim()) addChip(input.value.trim());
+      input.value = '';
+      runSearch();                              // 병증·약재: 칩 추가 후 바로 검색
     } else if (e.key === 'Backspace' && !input.value && S.chips.length) {
       S.chips.pop(); renderChips();
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -214,8 +217,15 @@ function moveAc(d) {
   items[i].classList.add('is-cur'); items[i].scrollIntoView({ block: 'nearest' });
 }
 function pickAc(it) {
-  if (S.mode === 'name') { hideAc(); $('#qinput').value = ''; openDetail(it.dataset.v); }
-  else { addChip(it.dataset.v); $('#qinput').value = ''; hideAc(); $('#qinput').focus(); }
+  $('#qinput').value = '';
+  hideAc();
+  if (S.mode === 'name') {
+    openDetail(it.dataset.v);          // 처방명: 해당 처방 상세 즉시 표시
+  } else {
+    addChip(it.dataset.v);
+    $('#qinput').focus();
+    runSearch();                       // 병증·약재: 칩 추가 후 바로 검색
+  }
 }
 
 async function runSearch() {
