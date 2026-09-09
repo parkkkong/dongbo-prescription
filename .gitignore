@@ -239,3 +239,22 @@ dist-ssr/
 .vercel/
 .netlify/
 .firebase/
+
+# ===========================================
+# dongbo-prescription: large source data (kept locally, not in git)
+# ===========================================
+source/full_ontology.json
+source/full_ontology_evidence.json
+source/full_ontology_evidence*.json
+source/동의보감_지식그래프.html
+source/*.html
+source/*허준_1613년.md
+source/동의보감_처방집_소팅.xml
+source/.moai/
+
+# generated build artifacts (전부 재생성 가능 — dongbo.cli build)
+/data/*
+!/data/.gitkeep
+
+# dongbo build log (tracked)
+!logs/build_log.md
