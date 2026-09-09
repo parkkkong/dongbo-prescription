@@ -54,10 +54,31 @@ class Store:
             return t
         lex = self.onto.symptom_lex
         for d in (lex.hanja, lex.hangul):
-            if t in d:
+            if t in d and d[t] in self.sym.index_of:
                 return d[t]
         m = lex.match_at(t, 0)
-        return m[0] if m else None
+        return m[0] if m and m[0] in self.sym.index_of else None
+
+    def expand_symptom(self, token: str, limit: int = 12) -> list[str]:
+        """직접 해석 실패 시: 門급 상위어를 하위 vocab term 집합으로 확장.
+
+        예) '咳嗽' → 건해수·소장해·... , '喘' → 담천·효천·천촉·...
+        """
+        direct = self.resolve_symptom(token)
+        if direct:
+            return [direct]
+        t = fold(token).strip()
+        if not t:
+            return []
+        onto = self.onto
+        cands: list[tuple[str, int]] = []
+        for tid in self.sym.index_of:
+            node = onto.nodes.get(tid)
+            als = node.aliases if node else (tid,)
+            if any(t in fold(a) for a in als) or t in fold(tid):
+                cands.append((tid, node.count if node else 0))
+        cands.sort(key=lambda x: -x[1])
+        return [c[0] for c in cands[:limit]]
 
     # ---- 검색 ----
     def by_herbs(self, tokens, weights=None, k=10) -> list[Hit]:
@@ -78,11 +99,13 @@ class Store:
         q: dict[str, float] = {}
         unresolved = []
         for tok in tokens:
-            tid = self.resolve_symptom(tok)
-            if tid:
-                q[tid] = 1.0
-            else:
+            ids = self.expand_symptom(tok)
+            if not ids:
                 unresolved.append(tok)
+                continue
+            w = 1.0 / len(ids) ** 0.5 if len(ids) > 1 else 1.0
+            for tid in ids:
+                q[tid] = max(q.get(tid, 0.0), w)
         qv = self.sym.query_vector(q)
         hits = self.sym.search(qv, k)
         return self._to_hits(hits), unresolved, q
