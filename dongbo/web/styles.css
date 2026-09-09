@@ -301,11 +301,9 @@ input { width: 100%; }
 .htable td.hhj { color: var(--ink-mut); }
 .htable td.hsusi { color: var(--amber); }
 .htable td.hdose { color: var(--ink); }
-.htable td.hcat { color: var(--ink-dim); }
 .htable .ratio { display: flex; align-items: center; gap: 6px; }
 .htable .ratio > i { display: block; height: 8px; background: var(--cyan); }
 .htable .ratio > span { color: var(--ink-mut); }
-.htable tr.synth td.hko::after { content: " *"; color: var(--violet); }
 
 .links { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-s); }
 .links a, .link-line { color: var(--cyan); cursor: pointer; }

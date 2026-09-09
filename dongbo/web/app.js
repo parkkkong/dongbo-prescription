@@ -312,15 +312,16 @@ async function openDetail(id) {
   try { p = await api('/api/prescription/' + encodeURIComponent(id)); }
   catch { d.innerHTML = '<div class="empty warn">불러오기 실패.</div>'; return; }
 
-  const herbRows = (p.herbs || []).map(h => {
+  const herbs = p.herbs || [];
+  const hasSusi = herbs.some(h => (h.susi || '').trim());
+  const herbRows = herbs.map(h => {
     const r = (h.dose_ratio || 0) * 100;
-    return `<tr class="${h.meta_source === 'synthetic' ? 'synth' : ''}">
+    return `<tr>
       <td class="hko">${esc(h.herb_id)}</td>
       <td class="hhj">${esc(h.hanja || h.surface || '')}</td>
-      <td class="hsusi">${esc(h.susi || '')}</td>
+      ${hasSusi ? `<td class="hsusi">${esc(h.susi || '')}</td>` : ''}
       <td class="hdose">${esc(h.dose_text || '')}</td>
-      <td class="ratio"><i style="width:${Math.max(2, r * 1.4)}px"></i><span>${r.toFixed(1)}%</span></td>
-      <td class="hcat">${esc(h.category || '')}</td></tr>`;
+      <td class="ratio"><i style="width:${Math.max(2, r * 1.4)}px"></i><span>${r.toFixed(1)}%</span></td></tr>`;
   }).join('');
 
   const links = [
@@ -337,8 +338,8 @@ async function openDetail(id) {
     </div>
     <div class="dsec"><div class="dlabel">적응증</div><div class="dtext">${esc(p.indication_text || '—')}</div></div>
     ${p.prep_method ? `<div class="dsec"><div class="dlabel">조제법</div><div class="dtext">${esc(p.prep_method)}</div></div>` : ''}
-    ${herbRows ? `<div class="dsec"><div class="dlabel">약재 ${p.herbs.length}종 <span class="pill-mini">* 합성 term</span></div>
-      <table class="htable"><thead><tr><th>ID</th><th>한자</th><th>수치</th><th>용량</th><th>비율</th><th>분류</th></tr></thead>
+    ${herbRows ? `<div class="dsec"><div class="dlabel">약재 구성 ${herbs.length}종</div>
+      <table class="htable"><thead><tr><th>ID</th><th>약재명</th>${hasSusi ? '<th>수치</th>' : ''}<th>용량</th><th>비율</th></tr></thead>
       <tbody>${herbRows}</tbody></table></div>` : ''}
     ${links ? `<div class="dsec"><div class="dlabel">링크</div><div class="links">${links}</div></div>` : ''}
     <div class="dsec"><div class="dlabel">유사 처방 <span class="pill-mini">약재공간</span></div><div id="simOut"><div class="empty">LOADING…</div></div></div>
