@@ -61,6 +61,17 @@ def test_browse_tree(built):
     assert p0["muns"] and p0["muns"][0]["jeungs"]
 
 
+def test_tree_canonical_order(built):
+    """편·門 이 동의보감 원문 목차 순서."""
+    t = Store().tree()
+    names = [p["name"] for p in t]
+    assert names[:3] == ["내경편", "외형편", "잡병편"]
+    assert "기타" not in names           # 모든 門이 정본 편에 매핑됨
+    naegyeong = next(p for p in t if p["name"] == "내경편")
+    first_muns = [m["name"] for m in naegyeong["muns"][:5]]
+    assert first_muns == ["身形", "精", "氣", "神", "血"]
+
+
 def test_list_and_suggest(built):
     s = Store()
     lst = s.list_prescriptions(mun="頭", limit=10)

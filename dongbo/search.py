@@ -182,29 +182,39 @@ class Store:
 
     # ---- 브라우징 ----
     def tree(self) -> list[dict]:
-        """편 〉 門 〉 證 계층 + 처방 수."""
+        """편 〉 門 〉 證 계층 + 처방 수. 동의보감 원문 목차 순서로 정렬."""
+        from .toc import mun_sort_key, pyeon_of, pyeon_sort_key
+
         rows = self.con.execute(
-            "SELECT mun, jeung, source_location, COUNT(*) c "
-            "FROM prescriptions GROUP BY mun, jeung, source_location"
+            "SELECT mun, jeung, source_location, COUNT(*) c, MIN(source_md_line) ml, "
+            "MIN(source_xml_index) xi FROM prescriptions "
+            "GROUP BY mun, jeung, source_location"
         ).fetchall()
         pyeon: dict[str, dict] = {}
         for r in rows:
-            py = (r["source_location"].split(" > ")[0]
-                  if r["source_location"] else "기타")
             mun = r["mun"] or "(미분류)"
             jeung = r["jeung"] or "(전체)"
+            py = pyeon_of(mun, r["source_location"] or "")
             pnode = pyeon.setdefault(py, {"name": py, "count": 0, "muns": {}})
             mnode = pnode["muns"].setdefault(mun, {"name": mun, "count": 0, "jeungs": {}})
-            jnode = mnode["jeungs"].setdefault(jeung, {"name": jeung, "count": 0})
+            jnode = mnode["jeungs"].setdefault(
+                jeung, {"name": jeung, "count": 0, "_ml": r["ml"] or 10**9, "_xi": r["xi"] or 10**9})
             jnode["count"] += r["c"]
+            jnode["_ml"] = min(jnode["_ml"], r["ml"] or 10**9)
+            jnode["_xi"] = min(jnode["_xi"], r["xi"] or 10**9)
             mnode["count"] += r["c"]
             pnode["count"] += r["c"]
+
+        def jkey(j):
+            return (j["_ml"], j["_xi"], j["name"])   # 원문 조문 라인 → XML 순번 → 이름
+
         out = []
-        for p in sorted(pyeon.values(), key=lambda x: -x["count"]):
-            muns = [
-                {**m, "jeungs": sorted(m["jeungs"].values(), key=lambda x: -x["count"])}
-                for m in sorted(p["muns"].values(), key=lambda x: -x["count"])
-            ]
+        for p in sorted(pyeon.values(), key=lambda x: pyeon_sort_key(x["name"])):
+            muns = []
+            for m in sorted(p["muns"].values(), key=lambda x: mun_sort_key(x["name"])):
+                jeungs = [{"name": j["name"], "count": j["count"]}
+                          for j in sorted(m["jeungs"].values(), key=jkey)]
+                muns.append({"name": m["name"], "count": m["count"], "jeungs": jeungs})
             out.append({"name": p["name"], "count": p["count"], "muns": muns})
         return out
 
