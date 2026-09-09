@@ -287,8 +287,17 @@ async function openDetail(id) {
       <td class="hcat">${esc(h.category || '')}</td></tr>`;
   }).join('');
 
-  const syms = (p.symptoms || []).map(s =>
-    `<span class="sym g-${esc(s.term_group)}${s.negated ? ' neg' : ''}">${esc(s.surface)}→${esc(s.term_id)}<span class="src">${esc(s.source)}</span></span>`).join('');
+  // 병증 = 적응증(治…)에서 추출한 것 / 변증 = 門·챕터·證 헤더에서 온 것. 한자만 표기.
+  const symChips = list => {
+    const seen = new Set();
+    return list.map(s => {
+      if (seen.has(s.surface)) return '';
+      seen.add(s.surface);
+      return `<span class="sym${s.negated ? ' neg' : ''}">${esc(s.surface)}</span>`;
+    }).join('');
+  };
+  const byeongjeung = symChips((p.symptoms || []).filter(s => s.source === 'indication'));
+  const byeonjeung = symChips((p.symptoms || []).filter(s => s.source !== 'indication'));
 
   const links = [
     ...(p.links || []).map(l => `<div class="link-line" data-n="${esc(l.to_ref)}"><span class="rel">${esc(l.relation)}→</span>${esc(l.to_ref)}</div>`),
@@ -307,7 +316,8 @@ async function openDetail(id) {
     ${herbRows ? `<div class="dsec"><div class="dlabel">약재 ${p.herbs.length}종 <span class="pill-mini">* 합성 term</span></div>
       <table class="htable"><thead><tr><th>ID</th><th>한자</th><th>수치</th><th>용량</th><th>비율</th><th>분류</th></tr></thead>
       <tbody>${herbRows}</tbody></table></div>` : ''}
-    ${syms ? `<div class="dsec"><div class="dlabel">병증 · 변증</div><div class="sym-list">${syms}</div></div>` : ''}
+    ${byeongjeung ? `<div class="dsec"><div class="dlabel">병증 <span class="pill-mini">적응증</span></div><div class="sym-list">${byeongjeung}</div></div>` : ''}
+    ${byeonjeung ? `<div class="dsec"><div class="dlabel">변증 <span class="pill-mini">門 · 證</span></div><div class="sym-list">${byeonjeung}</div></div>` : ''}
     ${links ? `<div class="dsec"><div class="dlabel">링크</div><div class="links">${links}</div></div>` : ''}
     <div class="dsec"><button class="btn btn-sm" id="simBtn">유사 처방 ▸</button><div id="simOut"></div></div>
   `;

@@ -304,13 +304,10 @@ input { width: 100%; }
 
 .sym-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .sym {
-  border: 1px solid var(--line-2); padding: 2px 8px; font-size: var(--fs-s);
-  color: var(--ink);
+  border: 1px solid var(--line-2); padding: 2px 9px; font-size: var(--fs);
+  color: var(--ink); letter-spacing: .5px;
 }
-.sym.g-변증 { border-color: #6a5a2a; color: var(--amber); }
-.sym.g-門 { border-color: var(--cyan-dim); color: var(--cyan); }
 .sym.neg { color: var(--ink-dim); text-decoration: line-through; border-style: dashed; }
-.sym .src { color: var(--ink-dim); margin-left: 5px; }
 
 .links { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-s); }
 .links a, .link-line { color: var(--cyan); cursor: pointer; }
