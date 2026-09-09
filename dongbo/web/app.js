@@ -287,18 +287,6 @@ async function openDetail(id) {
       <td class="hcat">${esc(h.category || '')}</td></tr>`;
   }).join('');
 
-  // 병증 = 적응증(治…)에서 추출한 것 / 변증 = 門·챕터·證 헤더에서 온 것. 한자만 표기.
-  const symChips = list => {
-    const seen = new Set();
-    return list.map(s => {
-      if (seen.has(s.surface)) return '';
-      seen.add(s.surface);
-      return `<span class="sym${s.negated ? ' neg' : ''}">${esc(s.surface)}</span>`;
-    }).join('');
-  };
-  const byeongjeung = symChips((p.symptoms || []).filter(s => s.source === 'indication'));
-  const byeonjeung = symChips((p.symptoms || []).filter(s => s.source !== 'indication'));
-
   const links = [
     ...(p.links || []).map(l => `<div class="link-line" data-n="${esc(l.to_ref)}"><span class="rel">${esc(l.relation)}→</span>${esc(l.to_ref)}</div>`),
     ...(p.backlinks || []).map(l => `<div class="link-line" data-id="${esc(l.from_id)}"><span class="rel">←${esc(l.relation)}</span>${esc(l.from_id)}</div>`),
@@ -309,27 +297,27 @@ async function openDetail(id) {
       <div class="dtitle"><span class="ko">${esc(p.name_ko)}</span><span class="hj">${esc(p.name_hanja || '')}</span></div>
       <div class="dmeta"><b>《</b>${esc(p.mun)} ː ${esc(p.jeung)}<b>》</b> &nbsp; <b>출전</b> ${esc(p.source_ref || '—')}
         ${p.is_reference ? ' &nbsp; <span class="pill-mini">참조 전용</span>' : ''}</div>
-      <div class="dmeta" style="margin-top:3px"><b>원문</b> ${esc(p.source_location || '—')}${p.source_md_line ? ` · line ${p.source_md_line}` : ''}</div>
+      <div class="dmeta" style="margin-top:3px"><b>원문</b> ${esc(p.source_location || '—')}</div>
     </div>
     <div class="dsec"><div class="dlabel">적응증</div><div class="dtext">${esc(p.indication_text || '—')}</div></div>
     ${p.prep_method ? `<div class="dsec"><div class="dlabel">조제법</div><div class="dtext">${esc(p.prep_method)}</div></div>` : ''}
     ${herbRows ? `<div class="dsec"><div class="dlabel">약재 ${p.herbs.length}종 <span class="pill-mini">* 합성 term</span></div>
       <table class="htable"><thead><tr><th>ID</th><th>한자</th><th>수치</th><th>용량</th><th>비율</th><th>분류</th></tr></thead>
       <tbody>${herbRows}</tbody></table></div>` : ''}
-    ${byeongjeung ? `<div class="dsec"><div class="dlabel">병증 <span class="pill-mini">적응증</span></div><div class="sym-list">${byeongjeung}</div></div>` : ''}
-    ${byeonjeung ? `<div class="dsec"><div class="dlabel">변증 <span class="pill-mini">門 · 證</span></div><div class="sym-list">${byeonjeung}</div></div>` : ''}
     ${links ? `<div class="dsec"><div class="dlabel">링크</div><div class="links">${links}</div></div>` : ''}
-    <div class="dsec"><button class="btn btn-sm" id="simBtn">유사 처방 ▸</button><div id="simOut"></div></div>
+    <div class="dsec"><div class="dlabel">유사 처방 <span class="pill-mini">약재공간</span></div><div id="simOut"><div class="empty">LOADING…</div></div></div>
   `;
 
-  $('#simBtn').addEventListener('click', async () => {
-    $('#simOut').innerHTML = '<div class="empty">LOADING…</div>';
-    const r = await api(`/api/similar/${encodeURIComponent(id)}?space=herbs&k=8`);
-    $('#simOut').innerHTML = '<div class="dlabel" style="margin:10px 0 6px">약재공간 유사</div>' +
-      (r.hits.map(h => `<div class="link-line" data-id="${esc(h.presc_id)}">${h.score.toFixed(3)} &nbsp; ${esc(h.name_ko)} <span class="hhj">${esc(h.name_hanja || '')}</span> · ${esc(h.mun)}ː${esc(h.jeung)}</div>`).join('') || '<div class="empty">—</div>');
-    bindLinkLines($('#simOut'));
-  });
   bindLinkLines(d);
+
+  // 유사 처방: 버튼 없이 기본 출력
+  try {
+    const r = await api(`/api/similar/${encodeURIComponent(id)}?space=herbs&k=10`);
+    $('#simOut').innerHTML = r.hits.map(h =>
+      `<div class="link-line" data-id="${esc(h.presc_id)}">${h.score.toFixed(3)} &nbsp; ${esc(h.name_ko)} <span class="hhj">${esc(h.name_hanja || '')}</span> · ${esc(h.mun)}ː${esc(h.jeung)}</div>`
+    ).join('') || '<div class="empty">—</div>';
+    bindLinkLines($('#simOut'));
+  } catch { $('#simOut').innerHTML = '<div class="empty warn">유사 처방 로드 실패.</div>'; }
 }
 
 function bindLinkLines(root) {

@@ -302,13 +302,6 @@ input { width: 100%; }
 .htable .ratio > span { color: var(--ink-mut); }
 .htable tr.synth td.hko::after { content: " *"; color: var(--violet); }
 
-.sym-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.sym {
-  border: 1px solid var(--line-2); padding: 2px 9px; font-size: var(--fs);
-  color: var(--ink); letter-spacing: .5px;
-}
-.sym.neg { color: var(--ink-dim); text-decoration: line-through; border-style: dashed; }
-
 .links { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-s); }
 .links a, .link-line { color: var(--cyan); cursor: pointer; }
 .links .rel { color: var(--ink-dim); margin-right: 6px; }
