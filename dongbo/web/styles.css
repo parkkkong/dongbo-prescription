@@ -290,6 +290,7 @@ input { width: 100%; }
 .wm-link:hover { text-decoration: underline; }
 .dmeta { font-size: var(--fs-s); color: var(--ink-dim); }
 .dmeta b { color: var(--ink-mut); font-weight: 400; }
+.cite-abbr { color: var(--ink-dim); font-size: var(--fs-s); }
 .dlabel { font-size: var(--fs-s); letter-spacing: 2px; color: var(--ink-mut); margin-bottom: 6px; }
 .dtext { color: var(--ink); }
 

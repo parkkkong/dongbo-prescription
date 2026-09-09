@@ -156,8 +156,12 @@ class Store:
         back = [dict(r) for r in self.con.execute(
             "SELECT from_id, relation FROM links WHERE to_ref=? OR to_ref=?",
             (row["name_ko"], row["name_hanja"] or "\x00"))]
+        from .citations import resolve as _resolve_cite
         d = dict(row)
-        d.update(herbs=herbs, symptoms=syms, links=links, backlinks=back)
+        cite = _resolve_cite(d.get("source_ref"))
+        d.update(herbs=herbs, symptoms=syms, links=links, backlinks=back,
+                 source_ref_full=(cite or {}).get("full"),
+                 source_ref_ko=(cite or {}).get("ko"))
         return d
 
     def _to_hits(self, pairs) -> list[Hit]:
