@@ -334,7 +334,7 @@ async function openDetail(id) {
   d.innerHTML = `
     <div class="dsec">
       <div class="dtitle"><span class="ko">${esc(p.name_ko)}</span><span class="hj">${esc(p.name_hanja || '')}</span></div>
-      <div class="dmeta"><b>《</b>${esc(p.mun)} ː ${esc(p.jeung)}<b>》</b> &nbsp; <b>출전</b> ${esc(p.source_ref || '—')}
+      <div class="dmeta"><b>출전</b> ${esc(p.source_ref || '—')}
         ${p.is_reference ? ' &nbsp; <span class="pill-mini">참조 전용</span>' : ''}</div>
       <div class="dmeta" style="margin-top:3px"><b>원문</b> ${
         p.source_md_line
