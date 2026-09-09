@@ -18,6 +18,13 @@ _SKIP_CHARS = set("并同煎丸貼作去右者之其此下上如令服每次隨�
 # 균등 배분 / 미량 표시
 _EQUAL_RE = re.compile(r"各等分|等分|等份")
 _MARKER_STRIP_RE = re.compile(r"各等分|等分|等份|各少許|少許|少量|適量|隨意")
+# 조제 관용구 — 약재열에 새어든 경우 제거 (약재/용량 아님)
+_PREP_STRIP_RE = re.compile(
+    r"燒存性|存性|如梧子大|梧子大空心|梧子大|梧桐子大|彈子大|櫻桃大|芡實大|菉豆大|黍米大"
+    r"|泥固濟|鹽泥固濟|慢火|文武火|微火|烟盡|煙盡|候冷|放冷|不拘時|食後|食前|空心|臨臥"
+    r"|溫酒調下|米飮下|白湯下|生薑湯下|鹽湯下"
+    r"|去翅足|去頭足|去皮臍|去蘆頭|去瓤|去核|去筋膜|無則|或加|或用|味也|神效|長流水|長流"
+)
 
 
 @dataclass
@@ -83,6 +90,7 @@ def parse_herbs(indication_and_herbs: str, lex: Lexicon) -> HerbParseResult:
     region = text[start:]
     equal = bool(_EQUAL_RE.search(region))
     region = _MARKER_STRIP_RE.sub("", region)   # '等分'/'少許' 등은 플래그로만 취급
+    region = _PREP_STRIP_RE.sub("", region)     # 조제 관용구 제거
     res = HerbParseResult(indication_text=indication, herb_region=region)
     res.equal_dose = equal
 

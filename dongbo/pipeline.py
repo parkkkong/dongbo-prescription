@@ -212,19 +212,22 @@ def _write_db(path, prescriptions, herb_rows, symptom_rows, link_rows):
 
 
 def _write_unmatched_md(ctr: Counter, onto: Ontology):
+    total = sum(ctr.values())
+    actionable = [(t, n) for t, n in ctr.most_common() if len(t) >= 2 and n >= 3]
+    noise = total - sum(n for _, n in actionable)
     lines = [
         "# 미매칭 약재 토큰 — 사람 보정용",
         "",
-        "약재열 파싱에서 herb/dose/susi 어디에도 매칭되지 않은 한자 조각.",
-        "체크 후 `dongbo/ontology.py` 의 `_MANUAL_HERB_ALIAS` / `_CORPUS_ONLY_HERBS` 에 반영.",
+        f"- 미매칭 조각 총 **{total}** 개 중, 보정 가치가 있는 2글자+ · 빈도 3+ 만 아래 표에 표시.",
+        f"- 나머지 **{noise}** 개는 1글자 파편(色·尾·仁 등)·접속/조제 잔재로 무시 가능.",
+        "- 체크 후 `dongbo/ontology.py` 의 `_MANUAL_HERB_ALIAS`(온톨로지 노드 존재) 또는",
+        "  `_CORPUS_ONLY_HERBS`(온톨로지 결손) 에 반영 → `dongbo build` 재실행.",
         "",
         "| ✔ | 빈도 | 토큰 | 길이 | 추정 후보(본초) |",
         "|---|-----:|------|-----:|----------------|",
     ]
-    for tok, n in ctr.most_common():
-        if n < 2 and len(tok) < 2:
-            continue
-        sug = onto.suggest(tok, "본초", 3) if 2 <= len(tok) <= 5 else []
+    for tok, n in actionable:
+        sug = onto.suggest(tok, "본초", 3) if len(tok) <= 5 else []
         sug_s = ", ".join(f"{i}({w})" for i, w in sug) if sug else ""
         lines.append(f"| [ ] | {n} | `{tok}` | {len(tok)} | {sug_s} |")
     config.UNMATCHED_MD_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
