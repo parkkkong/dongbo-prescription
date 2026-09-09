@@ -14,11 +14,16 @@ from .ontology import Lexicon
 _STOP = set("治主療及與并同兼者之也則此其一二二三通用宜服每右方加減卽即")
 
 
+# 부정 선행자: 無/非/勿 은 거의 확실한 부정, 不 은 조건부(不X 자체가 병증이면 제외)
+_STRONG_NEG = set("無无非勿罔")
+
+
 @dataclass
 class SymptomHit:
     term_id: str
     surface: str
-    source: str      # 'indication' | 'jeung' | 'mun'
+    source: str      # 'indication' | 'jeung' | 'mun' | 'mun_chapter'
+    negated: bool = False
 
 
 def extract_symptoms(indication_text: str, jeung: str, mun: str, lex: Lexicon) -> list[SymptomHit]:
@@ -35,7 +40,10 @@ def extract_symptoms(indication_text: str, jeung: str, mun: str, lex: Lexicon) -
                 surf = text[i : i + L]
                 if tid not in seen and not (L == 1 and surf in _STOP):
                     seen.add(tid)
-                    hits.append(SymptomHit(term_id=tid, surface=surf, source=src))
+                    hits.append(SymptomHit(
+                        term_id=tid, surface=surf, source=src,
+                        negated=_is_negated(text, i, lex),
+                    ))
                 i += L
             else:
                 i += 1
@@ -44,3 +52,18 @@ def extract_symptoms(indication_text: str, jeung: str, mun: str, lex: Lexicon) -
     scan(indication_text, "indication")
     scan(mun, "mun")
     return hits
+
+
+def _is_negated(text: str, i: int, lex: Lexicon) -> bool:
+    """text[i:] 의 병증 term 이 부정 문맥인지."""
+    if i == 0:
+        return False
+    prev = text[i - 1]
+    if prev in _STRONG_NEG:
+        return True
+    if prev == "不":
+        # '不' + term 첫 글자가 그 자체로 병증 term 이면 부정이 아니라 증상의 일부
+        if lex.match_at(text, i - 1):
+            return False
+        return True
+    return False

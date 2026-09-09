@@ -118,7 +118,7 @@ def build_spaces(db_path=config.SQLITE_PATH) -> tuple[Space, Space]:
     sdf = np.zeros(len(sv), dtype=np.float32)
     seen.clear()
     for pid, tid, src in con.execute(
-            "SELECT presc_id, term_id, source FROM prescription_symptoms"):
+            "SELECT presc_id, term_id, source FROM prescription_symptoms WHERE negated=0"):
         i = row_of.get(pid)
         j = s_idx.get(tid)
         if i is None or j is None:

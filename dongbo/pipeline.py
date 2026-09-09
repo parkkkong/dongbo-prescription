@@ -31,6 +31,7 @@ class BuildStats:
     herb_coverage: float = 0.0
     symptom_coverage: float = 0.0
     md_location_hits: int = 0
+    n_negated_symptoms: int = 0
     unmatched_herb_frag: int = 0
     unmatched_distinct: int = 0
     unresolved_manual: list = field(default_factory=list)
@@ -113,13 +114,14 @@ def build(db_path=config.SQLITE_PATH) -> BuildStats:
         for s in sym:
             sym_vocab.add(s.term_id)
             grp = onto.nodes[s.term_id].group if s.term_id in onto.nodes else "?"
-            symptom_rows.append((pid, s.term_id, s.surface, grp, s.source))
+            symptom_rows.append((pid, s.term_id, s.surface, grp, s.source, int(s.negated)))
         st.n_symptom_rows += len(sym)
+        st.n_negated_symptoms += sum(1 for s in sym if s.negated)
         # 門급 상위 피처: 챕터명 자체를 저가중 term 으로 (咳嗽 등 門급 검색어 지원)
         if rec.mun:
             mun_term = f"門:{rec.mun}"
             sym_vocab.add(mun_term)
-            symptom_rows.append((pid, mun_term, rec.mun, "門", "mun_chapter"))
+            symptom_rows.append((pid, mun_term, rec.mun, "門", "mun_chapter", 0))
             st.n_symptom_rows += 1
 
         # ---- 참조 링크 ----
@@ -212,6 +214,7 @@ def _write_db(path, prescriptions, herb_rows, symptom_rows, link_rows):
         );
         CREATE TABLE prescription_symptoms(
             presc_id TEXT, term_id TEXT, surface TEXT, term_group TEXT, source TEXT,
+            negated INTEGER DEFAULT 0,
             FOREIGN KEY(presc_id) REFERENCES prescriptions(id)
         );
         CREATE TABLE links(from_id TEXT, to_ref TEXT, relation TEXT);
@@ -224,7 +227,7 @@ def _write_db(path, prescriptions, herb_rows, symptom_rows, link_rows):
     )
     con.executemany("INSERT INTO prescriptions VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", prescriptions)
     con.executemany("INSERT INTO prescription_herbs VALUES (?,?,?,?,?,?,?,?)", herb_rows)
-    con.executemany("INSERT INTO prescription_symptoms VALUES (?,?,?,?,?)", symptom_rows)
+    con.executemany("INSERT INTO prescription_symptoms VALUES (?,?,?,?,?,?)", symptom_rows)
     con.executemany("INSERT INTO links VALUES (?,?,?)", link_rows)
     con.commit()
     con.close()

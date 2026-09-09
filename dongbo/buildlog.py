@@ -30,7 +30,8 @@ _LIMITS = """\
   `data/unmatched_terms.md` 체크박스로 보정 루프 가능.
 - 온톨로지 결손 약재: 봉출·두충·나복자·진교 등은 합성 term 이라 이명/표준화 정보가 없음.
 - XML 축약 門(神·頭 등) ↔ MD 전체 門(身形 등) 매칭은 근사. `data/mun_map.csv` 수작업 검수 필요.
-- 적응증(治…)에서 병증 추출은 최장일치 기반이라 문맥 음성/부정 표현("不惡寒") 미반영.
+- 적응증 병증 추출의 부정 문맥(`無`·`不`·`非` 선행)은 `negated` 플래그로 벡터에서 제외(현 23행).
+  단 `不嗜食`(식욕부진)처럼 부정형이 곧 증상인 경우는 해당 term 자체를 제외만 하고 별도 매핑은 안 함.
 - 참조 전용 처방(202건)은 벡터 대상에서 제외, links 테이블로만 연결.
 - 門급 검색어(`咳嗽` 등)는 `門:<門명>` 저가중 피처로 지원 — 해당 門 처방을 반환하나
   門 내부 순위는 구분되지 않음(구체적 證과 함께 질의하면 세분화됨).
@@ -63,6 +64,7 @@ def write_build_log(stats, evaluation: dict, seconds: float, path=config.BUILD_L
     L.append(f"| 병증 어휘 크기 | {s['symptom_vocab']} |")
     L.append(f"| 코퍼스 전용 약재 term | {len(s['corpus_only_ids'])} ({', '.join(s['corpus_only_ids'])}) |")
     L.append(f"| 원문 위치(MD 라인) 매칭 | {s['md_location_hits']} |")
+    L.append(f"| 부정 문맥 병증(벡터 제외) | {s['n_negated_symptoms']} |")
     L.append(f"| 약재 미매칭 조각 (총/고유) | {s['unmatched_herb_frag']} / {s['unmatched_distinct']} |")
     if s["unresolved_manual"]:
         L.append(f"| 미해결 수동 별칭 | {s['unresolved_manual']} |")

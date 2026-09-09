@@ -147,8 +147,8 @@ class Store:
             "FROM prescription_herbs h LEFT JOIN herb_meta m ON m.herb_id = h.herb_id "
             "WHERE h.presc_id=? ORDER BY h.dose_ratio DESC", (pid,))]
         syms = [dict(r) for r in self.con.execute(
-            "SELECT term_id, surface, term_group, source FROM prescription_symptoms WHERE presc_id=?",
-            (pid,))]
+            "SELECT term_id, surface, term_group, source, negated "
+            "FROM prescription_symptoms WHERE presc_id=?", (pid,))]
         links = [dict(r) for r in self.con.execute(
             "SELECT to_ref, relation FROM links WHERE from_id=?", (pid,))]
         # 역링크(이 처방을 가리키는 것들)

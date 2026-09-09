@@ -32,7 +32,8 @@ def self_rank_eval(sample: int = 0) -> dict:
     for pid, hid in con.execute("SELECT presc_id, herb_id FROM prescription_herbs"):
         h_terms.setdefault(pid, []).append(hid)
     s_terms: dict[str, list[str]] = {}
-    for pid, tid, src in con.execute("SELECT presc_id, term_id, source FROM prescription_symptoms"):
+    for pid, tid, src in con.execute(
+            "SELECT presc_id, term_id, source FROM prescription_symptoms WHERE negated=0"):
         s_terms.setdefault(pid, []).append(tid)
     con.close()
 

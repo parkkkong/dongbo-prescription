@@ -40,6 +40,15 @@ def test_symptom_extract():
     hits = extract_symptoms("治胃熱口臭口瘡牙宣", "口臭", "口舌", onto.symptom_lex)
     surfaces = {h.surface for h in hits}
     assert "胃熱" in surfaces
+    assert all(not h.negated for h in hits)
+
+
+def test_symptom_negation():
+    onto = Ontology.load()
+    # '無難産之患' → 난산은 부정 문맥
+    hits = extract_symptoms("則縮胎易産自無難産之患", "瘦胎令易産", "婦人", onto.symptom_lex)
+    nan = [h for h in hits if h.surface == "難産"]
+    assert nan and nan[0].negated is True
 
 
 def test_manual_alias_resolves():
