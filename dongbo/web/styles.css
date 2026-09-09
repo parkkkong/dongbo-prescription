@@ -239,7 +239,12 @@ input { width: 100%; }
   border-bottom: 1px solid var(--line);
 }
 .ac-item:last-child { border-bottom: none; }
-.ac-item:hover, .ac-item.is-cur { background: var(--bg-3); }
+.ac-item:hover { background: var(--bg-3); }
+.ac-item.is-cur {
+  background: rgba(53,194,230,.12);
+  box-shadow: inset 3px 0 0 var(--cyan);
+}
+.ac-item.is-cur .a-ko { color: var(--ink-hi); }
 .ac-item .a-ko { color: var(--ink); }
 .ac-item .a-hj { color: var(--ink-mut); }
 .ac-item .a-x  { margin-left: auto; color: var(--ink-dim); }

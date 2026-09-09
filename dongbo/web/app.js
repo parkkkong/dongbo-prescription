@@ -158,6 +158,7 @@ function wireSearch() {
 
   const input = $('#qinput');
   input.addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return;   // 한글/한자 조합 중이면 무시
     if (e.key === 'Enter') {
       e.preventDefault();
       const cur = $('#ac .ac-item.is-cur');
@@ -206,7 +207,17 @@ async function acSuggest(q, kind) {
     return `<div class="ac-item" data-v="${esc(r.value)}"><span class="a-ko">${esc(r.value)}</span><span class="a-hj">${esc(r.surface || '')}</span><span class="a-x">${r.n}</span></div>`;
   }).join('');
   box.hidden = false;
-  $$('.ac-item', box).forEach(it => it.addEventListener('mousedown', ev => { ev.preventDefault(); pickAc(it); }));
+  const items = $$('.ac-item', box);
+  if (items[0]) items[0].classList.add('is-cur');   // 첫 항목 자동 선택 → Enter 바로 가능
+  items.forEach(it => {
+    const go = ev => { ev.preventDefault(); pickAc(it); };
+    it.addEventListener('mousedown', go);
+    it.addEventListener('click', go);
+    it.addEventListener('mousemove', () => {         // 마우스 올린 항목을 현재 선택으로
+      items.forEach(x => x.classList.remove('is-cur'));
+      it.classList.add('is-cur');
+    });
+  });
 }
 function hideAc() { const b = $('#ac'); b.hidden = true; b.innerHTML = ''; }
 function moveAc(d) {
@@ -214,7 +225,8 @@ function moveAc(d) {
   let i = items.findIndex(x => x.classList.contains('is-cur'));
   items.forEach(x => x.classList.remove('is-cur'));
   i = (i + d + items.length) % items.length;
-  items[i].classList.add('is-cur'); items[i].scrollIntoView({ block: 'nearest' });
+  items[i].classList.add('is-cur');
+  try { items[i].scrollIntoView({ block: 'nearest' }); } catch {}
 }
 function pickAc(it) {
   $('#qinput').value = '';
