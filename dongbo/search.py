@@ -182,8 +182,20 @@ class Store:
 
     # ---- 브라우징 ----
     def tree(self) -> list[dict]:
-        """편 〉 門 〉 證 계층 + 처방 수. 동의보감 원문 목차 순서로 정렬."""
+        """편 〉 門 〉 證 계층 + 처방 수. 동의보감 원문 목차 순서로 정렬.
+
+        각 노드에 name_ko(한글 음)를 붙여 한글 검색을 지원한다.
+        """
+        from .reading import to_hangul
         from .toc import mun_sort_key, pyeon_of, pyeon_sort_key
+
+        sym_hanja = self.onto.symptom_lex.hanja   # 한자 證 → 한글 term_id (정본 음)
+
+        def ko(hj: str) -> str:
+            nid = sym_hanja.get(fold(hj))
+            if nid and "(" not in nid:
+                return nid
+            return to_hangul(hj)
 
         rows = self.con.execute(
             "SELECT mun, jeung, source_location, COUNT(*) c, MIN(source_md_line) ml, "
@@ -212,10 +224,12 @@ class Store:
         for p in sorted(pyeon.values(), key=lambda x: pyeon_sort_key(x["name"])):
             muns = []
             for m in sorted(p["muns"].values(), key=lambda x: mun_sort_key(x["name"])):
-                jeungs = [{"name": j["name"], "count": j["count"]}
+                jeungs = [{"name": j["name"], "name_ko": ko(j["name"]), "count": j["count"]}
                           for j in sorted(m["jeungs"].values(), key=jkey)]
-                muns.append({"name": m["name"], "count": m["count"], "jeungs": jeungs})
-            out.append({"name": p["name"], "count": p["count"], "muns": muns})
+                muns.append({"name": m["name"], "name_ko": to_hangul(m["name"]),
+                             "count": m["count"], "jeungs": jeungs})
+            out.append({"name": p["name"], "name_ko": p["name"],
+                        "count": p["count"], "muns": muns})
         return out
 
     def list_prescriptions(self, mun="", jeung="", q="", limit=200, offset=0) -> dict:

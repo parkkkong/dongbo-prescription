@@ -80,56 +80,70 @@ async function loadTree() {
   try { tree = await api('/api/tree'); }
   catch { $('#tree').innerHTML = '<div class="empty">트리 로드 실패 — 서버/DB 확인</div>'; return; }
   const root = el('div');
-  tree.forEach(py => root.appendChild(treeNode(py.name, py.count, 0, py.muns)));
+  tree.forEach(py => root.appendChild(treeNode(py, 0)));   // 3단계 전부 즉시 생성
   $('#tree').innerHTML = '';
   $('#tree').appendChild(root);
-
-  $('#treeFilter').addEventListener('input', e => {
-    const q = e.target.value.trim();
-    $$('.tnode', root).forEach(n => {
-      const hit = !q || n.dataset.label.includes(q);
-      n.style.display = hit ? '' : 'none';
-      if (hit && q) { let p = n.parentElement.closest('.tnode'); while (p) { p.style.display = ''; p.classList.add('is-open'); p = p.parentElement.closest('.tnode'); } }
-    });
-  });
+  $('#treeFilter').addEventListener('input', debounce(e => filterTree(root, e.target.value.trim()), 110));
 }
 
-function treeNode(label, count, level, children) {
+function treeNode(item, level) {
   const node = el('div', 'tnode');
-  node.dataset.label = label;
+  node.dataset.label = item.name;
+  node.dataset.ko = item.name_ko || '';
+  const children = item.jeungs || item.muns || null;
   const hasKids = Array.isArray(children) && children.length > 0;
+
   const row = el('div', `trow t-l${level}`);
   const tw = el('span', 'tw', hasKids ? '▸' : '·');
-  const lab = el('span', 'tlabel', label);
-  const cnt = el('span', 'tcount', count);
+  const lab = el('span', 'tlabel', item.name);
+  const cnt = el('span', 'tcount', item.count);
   row.append(tw, lab, cnt);
   node.appendChild(row);
 
-  let kids = null;
-  if (hasKids) { kids = el('div', 'tchildren'); node.appendChild(kids); }
+  if (hasKids) {
+    const kids = el('div', 'tchildren');
+    children.forEach(c => kids.appendChild(treeNode(c, level + 1)));
+    node.appendChild(kids);
+  }
 
   row.addEventListener('click', () => {
-    if (kids) {
+    if (hasKids) {
       const open = node.classList.toggle('is-open');
       tw.textContent = open ? '▾' : '▸';
-      if (open && !kids.dataset.filled) {
-        children.forEach(c => {
-          const grand = c.jeungs || c.muns || null;   // 門 → jeungs, 편 → muns
-          kids.appendChild(treeNode(c.name, c.count, level + 1, grand));
-        });
-        kids.dataset.filled = '1';
-      }
     }
-    // 門(level 1) / 證(level 2) 클릭 → 섹션 브라우징
     if (level >= 1) {
       $$('.trow').forEach(r => r.classList.remove('is-sel'));
       row.classList.add('is-sel');
-      const mun = level === 1 ? label : node.parentElement.closest('.tnode').dataset.label;
-      const jeung = level === 2 ? label : '';
+      const mun = level === 1 ? item.name : node.parentElement.closest('.tnode').dataset.label;
+      const jeung = level === 2 ? item.name : '';
       browseSection(mun, jeung);
     }
   });
   return node;
+}
+
+function _glyph(n) {
+  const tw = n.querySelector(':scope > .trow > .tw');
+  if (tw) tw.textContent = n.querySelector(':scope > .tchildren')
+    ? (n.classList.contains('is-open') ? '▾' : '▸') : '·';
+}
+
+function filterTree(root, q) {
+  q = q.toLowerCase();
+  const all = $$('.tnode', root);
+  if (!q) {
+    all.forEach(n => { n.style.display = ''; n.classList.remove('is-open'); _glyph(n); });
+    return;
+  }
+  all.forEach(n => (n.style.display = 'none'));
+  all.forEach(n => {
+    if (!((n.dataset.label + ' ' + n.dataset.ko).toLowerCase().includes(q))) return;
+    n.style.display = '';
+    n.classList.add('is-open'); _glyph(n);
+    $$('.tnode', n).forEach(d => (d.style.display = ''));      // 매치 노드의 하위도 노출
+    let p = n.parentElement.closest('.tnode');                 // 조상 노출 + 펼침
+    while (p) { p.style.display = ''; p.classList.add('is-open'); _glyph(p); p = p.parentElement.closest('.tnode'); }
+  });
 }
 
 async function browseSection(mun, jeung) {
