@@ -1,4 +1,4 @@
-# 빌드 로그 — 2026-09-09 14:13
+# 빌드 로그 — 2026-09-09 14:16
 
 - 빌드 소요: **2.6s**
 - 산출물: `prescriptions.sqlite`, `herbs_matrix.npz`, `symptoms_matrix.npz`, `vocab_*.json`, `herbs.faiss`/`symptoms.faiss`, `unmatched_terms.md`, `mun_map.csv`

@@ -60,6 +60,14 @@ def stats():
     return store().stats()
 
 
+@app.get("/herb/{token}")
+def herb(token: str):
+    d = store().herb_info(token)
+    if d is None:
+        raise HTTPException(404, "not found")
+    return d
+
+
 @app.get("/unmatched")
 def unmatched():
     from .config import UNMATCHED_MD_PATH

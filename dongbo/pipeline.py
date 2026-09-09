@@ -158,9 +158,28 @@ def build(db_path=config.SQLITE_PATH) -> BuildStats:
     st.unmatched_distinct = len(unmatched_ctr)
 
     _write_db(db_path, prescriptions, herb_rows, symptom_rows, link_rows)
+    _write_herb_meta(db_path, onto, herb_vocab)
     _write_unmatched_md(unmatched_ctr, onto)
     _write_mun_map(recs, locator)
     return st
+
+
+def _write_herb_meta(db_path, onto, herb_vocab: set[str]):
+    from .herb_meta import build_herb_meta
+    meta = build_herb_meta(onto)
+    con = sqlite3.connect(db_path)
+    con.execute(
+        "CREATE TABLE herb_meta(herb_id TEXT PRIMARY KEY, hanja TEXT, name_ko TEXT, "
+        "aka TEXT, origin TEXT, category TEXT, source TEXT)"
+    )
+    rows = []
+    for hid in sorted(herb_vocab):
+        m = meta.get(hid, {})
+        rows.append((hid, m.get("hanja", ""), m.get("name_ko", hid), m.get("aka", ""),
+                     m.get("origin", ""), m.get("category", ""), m.get("source", "unknown")))
+    con.executemany("INSERT INTO herb_meta VALUES (?,?,?,?,?,?,?)", rows)
+    con.commit()
+    con.close()
 
 
 def _rel(body: str) -> str:

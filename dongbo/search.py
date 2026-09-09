@@ -142,8 +142,10 @@ class Store:
             return None
         pid = row["id"]
         herbs = [dict(r) for r in self.con.execute(
-            "SELECT herb_id, surface, susi, dose_text, dose_value, dose_unit, dose_ratio "
-            "FROM prescription_herbs WHERE presc_id=? ORDER BY dose_ratio DESC", (pid,))]
+            "SELECT h.herb_id, h.surface, h.susi, h.dose_text, h.dose_value, h.dose_unit, "
+            "h.dose_ratio, m.hanja, m.aka, m.origin, m.category, m.source AS meta_source "
+            "FROM prescription_herbs h LEFT JOIN herb_meta m ON m.herb_id = h.herb_id "
+            "WHERE h.presc_id=? ORDER BY h.dose_ratio DESC", (pid,))]
         syms = [dict(r) for r in self.con.execute(
             "SELECT term_id, surface, term_group, source FROM prescription_symptoms WHERE presc_id=?",
             (pid,))]
@@ -165,6 +167,17 @@ class Store:
             if r:
                 out.append(Hit(pid, round(sc, 4), r["name_ko"], r["name_hanja"], r["mun"], r["jeung"]))
         return out
+
+    def herb_info(self, token: str) -> dict | None:
+        hid = self.resolve_herb(token) or token
+        r = self.con.execute("SELECT * FROM herb_meta WHERE herb_id=?", (hid,)).fetchone()
+        if r is None:
+            return None
+        d = dict(r)
+        d["n_prescriptions"] = self.con.execute(
+            "SELECT COUNT(DISTINCT presc_id) FROM prescription_herbs WHERE herb_id=?", (hid,)
+        ).fetchone()[0]
+        return d
 
     def stats(self) -> dict:
         c = self.con.execute

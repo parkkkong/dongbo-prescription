@@ -37,8 +37,10 @@ def _cmd_show(args):
     print(f"  출전: {d['source_ref']}   원문위치: {d['source_location']} (line {d['source_md_line']})")
     print("  약재:")
     for h in d["herbs"]:
-        print(f"    - {h['herb_id']:10s} {h['surface']:8s} susi={h['susi'] or '-':10s} "
-              f"{h['dose_text'] or '-':8s} ratio={h['dose_ratio']}")
+        tag = f" [{h['category']}]" if h.get("category") else ""
+        hj = f"({h['hanja']})" if h.get("hanja") else ""
+        print(f"    - {h['herb_id']:10s} {hj:8s} {h['surface']:8s} susi={h['susi'] or '-':10s} "
+              f"{h['dose_text'] or '-':8s} ratio={h['dose_ratio']}{tag}")
     print("  병증/변증:", ", ".join(f"{s['surface']}→{s['term_id']}({s['source']})" for s in d["symptoms"]))
     if d["links"]:
         print("  링크:", ", ".join(f"{l['relation']}→{l['to_ref']}" for l in d["links"]))
@@ -77,6 +79,15 @@ def _cmd_stats(args):
     print(json.dumps(Store().stats(), ensure_ascii=False, indent=2))
 
 
+def _cmd_herb(args):
+    from .search import Store
+    d = Store().herb_info(args.token)
+    if not d:
+        print("(없음)")
+        return
+    print(json.dumps(d, ensure_ascii=False, indent=2))
+
+
 def _cmd_eval(args):
     from .evaluate import self_rank_eval
     print(json.dumps(self_rank_eval(sample=args.sample), ensure_ascii=False, indent=2))
@@ -109,6 +120,10 @@ def main(argv=None):
     s.set_defaults(fn=_cmd_similar)
 
     sub.add_parser("stats", help="DB 통계").set_defaults(fn=_cmd_stats)
+
+    s = sub.add_parser("herb", help="약재 메타데이터")
+    s.add_argument("token")
+    s.set_defaults(fn=_cmd_herb)
 
     s = sub.add_parser("eval", help="self-rank 회귀 평가")
     s.add_argument("--sample", type=int, default=0)

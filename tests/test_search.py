@@ -52,3 +52,12 @@ def test_reference_excluded_from_vectors(built):
 def test_similar(built):
     hits = Store().similar_to("사물탕", space="herbs", k=5)
     assert hits and hits[0].name_ko != "사물탕"
+
+
+def test_herb_meta(built):
+    s = Store()
+    d = s.herb_info("蓬朮")          # 합성 약재
+    assert d["herb_id"] == "봉출" and d["source"] == "synthetic"
+    assert "Curcuma" in d["origin"] and d["category"]
+    o = s.herb_info("當歸")          # 온톨로지 약재
+    assert o["hanja"] and o["source"] == "ontology" and o["n_prescriptions"] > 10
