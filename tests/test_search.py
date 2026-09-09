@@ -54,6 +54,22 @@ def test_similar(built):
     assert hits and hits[0].name_ko != "사물탕"
 
 
+def test_browse_tree(built):
+    t = Store().tree()
+    assert t and sum(p["count"] for p in t) >= 3900
+    p0 = t[0]
+    assert p0["muns"] and p0["muns"][0]["jeungs"]
+
+
+def test_list_and_suggest(built):
+    s = Store()
+    lst = s.list_prescriptions(mun="頭", limit=10)
+    assert lst["total"] > 0 and all(x["mun"] == "頭" for x in lst["items"])
+    assert any(r["value"] == "당귀" for r in s.suggest("당귀", "herb"))
+    assert any("두통" in r["value"] for r in s.suggest("頭痛", "symptom"))
+    assert s.suggest("사물탕", "prescription")
+
+
 def test_herb_meta(built):
     s = Store()
     d = s.herb_info("蓬朮")          # 합성 약재

@@ -93,6 +93,12 @@ def _cmd_eval(args):
     print(json.dumps(self_rank_eval(sample=args.sample), ensure_ascii=False, indent=2))
 
 
+def _cmd_serve(args):
+    import uvicorn
+    print(f"http://{args.host}:{args.port}  (Ctrl+C 종료)")
+    uvicorn.run("dongbo.api:app", host=args.host, port=args.port, reload=args.reload)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="dongbo", description="동의보감 처방 벡터 DB")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -128,6 +134,12 @@ def main(argv=None):
     s = sub.add_parser("eval", help="self-rank 회귀 평가")
     s.add_argument("--sample", type=int, default=0)
     s.set_defaults(fn=_cmd_eval)
+
+    s = sub.add_parser("serve", help="웹 UI + REST API 서버")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8000)
+    s.add_argument("--reload", action="store_true")
+    s.set_defaults(fn=_cmd_serve)
 
     args = p.parse_args(argv)
     args.fn(args)

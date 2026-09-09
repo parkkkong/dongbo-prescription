@@ -179,6 +179,77 @@ class Store:
         ).fetchone()[0]
         return d
 
+    # ---- 브라우징 ----
+    def tree(self) -> list[dict]:
+        """편 〉 門 〉 證 계층 + 처방 수."""
+        rows = self.con.execute(
+            "SELECT mun, jeung, source_location, COUNT(*) c "
+            "FROM prescriptions GROUP BY mun, jeung, source_location"
+        ).fetchall()
+        pyeon: dict[str, dict] = {}
+        for r in rows:
+            py = (r["source_location"].split(" > ")[0]
+                  if r["source_location"] else "기타")
+            mun = r["mun"] or "(미분류)"
+            jeung = r["jeung"] or "(전체)"
+            pnode = pyeon.setdefault(py, {"name": py, "count": 0, "muns": {}})
+            mnode = pnode["muns"].setdefault(mun, {"name": mun, "count": 0, "jeungs": {}})
+            jnode = mnode["jeungs"].setdefault(jeung, {"name": jeung, "count": 0})
+            jnode["count"] += r["c"]
+            mnode["count"] += r["c"]
+            pnode["count"] += r["c"]
+        out = []
+        for p in sorted(pyeon.values(), key=lambda x: -x["count"]):
+            muns = [
+                {**m, "jeungs": sorted(m["jeungs"].values(), key=lambda x: -x["count"])}
+                for m in sorted(p["muns"].values(), key=lambda x: -x["count"])
+            ]
+            out.append({"name": p["name"], "count": p["count"], "muns": muns})
+        return out
+
+    def list_prescriptions(self, mun="", jeung="", q="", limit=200, offset=0) -> dict:
+        where, args = [], []
+        if mun:
+            where.append("mun = ?"); args.append(mun)
+        if jeung:
+            where.append("jeung = ?"); args.append(jeung)
+        if q:
+            where.append("(name_ko LIKE ? OR name_hanja LIKE ? OR indication_text LIKE ?)")
+            args += [f"%{q}%"] * 3
+        wsql = ("WHERE " + " AND ".join(where)) if where else ""
+        total = self.con.execute(
+            f"SELECT COUNT(*) FROM prescriptions {wsql}", args).fetchone()[0]
+        rows = self.con.execute(
+            f"SELECT id,name_ko,name_hanja,mun,jeung,source_ref,is_reference "
+            f"FROM prescriptions {wsql} ORDER BY name_ko LIMIT ? OFFSET ?",
+            [*args, limit, offset]).fetchall()
+        return {"total": total, "items": [dict(r) for r in rows]}
+
+    def suggest(self, q: str, kind: str = "prescription", limit: int = 12) -> list[dict]:
+        q = (q or "").strip()
+        if not q:
+            return []
+        like = f"%{q}%"
+        if kind == "herb":
+            rows = self.con.execute(
+                "SELECT herb_id AS value, hanja, name_ko, category AS extra, "
+                "(SELECT COUNT(*) FROM prescription_herbs ph WHERE ph.herb_id=m.herb_id) n "
+                "FROM herb_meta m WHERE herb_id LIKE ? OR hanja LIKE ? OR aka LIKE ? "
+                "ORDER BY n DESC LIMIT ?", [like, like, like, limit]).fetchall()
+            return [dict(r) for r in rows]
+        if kind == "symptom":
+            rows = self.con.execute(
+                "SELECT term_id AS value, surface, COUNT(*) n "
+                "FROM prescription_symptoms WHERE (term_id LIKE ? OR surface LIKE ?) "
+                "AND negated=0 GROUP BY term_id ORDER BY n DESC LIMIT ?",
+                [like, like, limit]).fetchall()
+            return [dict(r) for r in rows]
+        rows = self.con.execute(
+            "SELECT id AS value, name_ko, name_hanja, mun, jeung FROM prescriptions "
+            "WHERE name_ko LIKE ? OR name_hanja LIKE ? ORDER BY is_reference, name_ko LIMIT ?",
+            [like, like, limit]).fetchall()
+        return [dict(r) for r in rows]
+
     def stats(self) -> dict:
         c = self.con.execute
         return {

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>東醫方索 · 동의보감 처방 벡터 DB</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">東醫方索</span>
+      <span class="brand-sub">DONGBO PRESCRIPTION · VECTOR RETRIEVAL</span>
+    </div>
+    <div class="topbar-right">
+      <span class="stat-pill" id="corpusPill">CORPUS &nbsp;····</span>
+      <nav class="viewnav" id="viewnav">
+        <button class="view is-active" data-view="search"><b>[SEARCH]</b> 처방 검색</button>
+        <button class="view" data-view="herbs"><b>[HERBS]</b> 약재 사전</button>
+        <button class="view" data-view="stats"><b>[DATA]</b> 통계 · 데이터</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <aside class="rail">
+      <div class="rail-head">목차 탐색</div>
+      <div class="rail-search">
+        <input id="treeFilter" type="text" placeholder="SECTION 필터…" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="tree" id="tree"><div class="tree-loading">LOADING…</div></div>
+    </aside>
+
+    <main class="main">
+      <div class="crumbs" id="crumbs"></div>
+      <div class="panes" id="panes">
+
+        <!-- SEARCH -->
+        <section class="pane is-active" data-pane="search">
+          <div class="querybar">
+            <div class="seg" id="searchMode">
+              <button class="seg-b is-active" data-mode="symptoms">병증</button>
+              <button class="seg-b" data-mode="herbs">약재</button>
+              <button class="seg-b" data-mode="name">처방명</button>
+            </div>
+            <div class="chipput" id="chipput">
+              <div class="chips" id="chips"></div>
+              <input id="qinput" type="text" placeholder="한자·한글 입력 후 Enter…" autocomplete="off" spellcheck="false">
+              <div class="ac" id="ac" hidden></div>
+            </div>
+            <label class="kbox">TOP<input id="kval" type="number" min="3" max="50" value="12"></label>
+            <button class="btn btn-run" id="runBtn">RUN</button>
+          </div>
+          <div class="split">
+            <div class="col col-results">
+              <div class="col-head" id="resHead">결과</div>
+              <div class="list" id="resList"><div class="empty">병증 또는 약재를 입력하고 RUN.</div></div>
+            </div>
+            <div class="col col-detail">
+              <div class="col-head" id="detHead">처방 상세</div>
+              <div class="detail" id="detail"><div class="empty">좌측에서 처방을 선택하세요.</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HERBS -->
+        <section class="pane" data-pane="herbs">
+          <div class="querybar">
+            <div class="chipput solo">
+              <input id="herbInput" type="text" placeholder="약재명(한자/한글) 검색…" autocomplete="off" spellcheck="false">
+              <div class="ac" id="herbAc" hidden></div>
+            </div>
+          </div>
+          <div class="split">
+            <div class="col col-results">
+              <div class="col-head">약재</div>
+              <div class="detail" id="herbCard"><div class="empty">약재명을 입력하세요.</div></div>
+            </div>
+            <div class="col col-detail">
+              <div class="col-head" id="herbUseHead">이 약재가 든 처방</div>
+              <div class="list" id="herbUses"><div class="empty">—</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STATS -->
+        <section class="pane" data-pane="stats">
+          <div class="stats-wrap" id="statsWrap"><div class="empty">LOADING…</div></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

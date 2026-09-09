@@ -51,19 +51,32 @@ uv pip install numpy faiss-cpu fastapi uvicorn pytest
 .venv/bin/python -m dongbo.cli eval
 ```
 
-### REST API
+### 웹 UI + REST API
 
 ```bash
-.venv/bin/uvicorn dongbo.api:app
+.venv/bin/python -m dongbo.cli serve        # http://127.0.0.1:8000
 ```
+
+브라우저에서 `http://127.0.0.1:8000` — 다크 브루탈리즘 UI. 상단 3뷰:
+
+- **[SEARCH] 처방 검색** — 병증 / 약재 / 처방명 토글, 자동완성, 결과 랭킹 + 우측 상세(약재표·병증·링크·유사처방)
+- **[HERBS] 약재 사전** — 약재 메타(한자·이명·기원·분류) + 해당 약재가 든 처방
+- **[DATA] 통계 · 데이터** — 코퍼스 통계 · self-rank 평가 · 미매칭 토큰
+
+좌측 레일: 편〉門〉證 목차 트리 (클릭 → 섹션 브라우징).
+정적 프론트엔드는 `dongbo/web/` (빌드 없음 — 나중에 로컬 MCP 패키징 대비).
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
-| GET  | `/prescription/{id_or_name}` | 처방 상세 + links |
-| POST | `/search/by_symptoms` | `{"symptoms": ["頭痛","眩暈"], "k": 10}` |
-| POST | `/search/by_herbs` | `{"herbs": ["當歸","川芎"], "weights": {...}, "k": 10}` |
-| GET  | `/similar/{id_or_name}?space=herbs` | 유사 처방 |
-| GET  | `/unmatched` | 미매칭 약재 토큰(마크다운) |
+| GET  | `/api/tree` | 편〉門〉證 계층 + 처방 수 |
+| GET  | `/api/prescriptions?mun=&jeung=&q=` | 목록/필터 |
+| GET  | `/api/suggest?kind=herb\|symptom\|prescription&q=` | 자동완성 |
+| GET  | `/api/prescription/{id_or_name}` | 처방 상세 + links |
+| POST | `/api/search/by_symptoms` | `{"symptoms": ["頭痛","眩暈"], "k": 12}` |
+| POST | `/api/search/by_herbs` | `{"herbs": ["當歸","川芎"], "weights": {...}, "k": 12}` |
+| GET  | `/api/similar/{id_or_name}?space=herbs` | 유사 처방 |
+| GET  | `/api/herb/{token}` | 약재 메타데이터 |
+| GET  | `/api/stats` · `/api/eval` · `/api/unmatched` | 통계 · 평가 · 미매칭 |
 
 ## 구조
 
