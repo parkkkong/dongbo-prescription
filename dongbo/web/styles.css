@@ -355,9 +355,13 @@ input { width: 100%; }
   white-space: pre-wrap; word-break: break-word;
   color: var(--ink); font-size: var(--fs-l); line-height: 1.85;
 }
-.modal-body mark { background: rgba(224,163,56,.22); color: var(--amber); padding: 0 2px; }
-.modal-body .wm-h { display: block; color: var(--ink-hi); font-size: 20px; margin-bottom: 12px; letter-spacing: 1px; }
-.modal-body .wm-meta { display: block; color: var(--ink-dim); font-size: var(--fs-s); margin-bottom: 14px; }
+.modal-body mark {
+  background: rgba(63, 203, 239, .32);
+  color: #eafcff;
+  padding: 1px 3px;
+  box-shadow: 0 0 0 1px rgba(63, 203, 239, .5), 0 0 10px rgba(63, 203, 239, .25);
+}
+.modal-body .wm-h { display: block; color: var(--ink-hi); font-size: 20px; margin-bottom: 16px; letter-spacing: 1px; }
 
 @media (max-width: 1080px) {
   .layout { grid-template-columns: 220px 1fr; }

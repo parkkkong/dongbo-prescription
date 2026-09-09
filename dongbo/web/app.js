@@ -401,9 +401,7 @@ async function openWonmun(line, nameHanja) {
     body = body.split(esc(nameHanja)).join(`<mark>${esc(nameHanja)}</mark>`);
   }
   $('#wmBody').innerHTML =
-    `<span class="wm-h">${esc(ch.heading)}</span>` +
-    `<span class="wm-meta">${esc(ch.path)} · line ${ch.start_line}–${ch.end_line}</span>` +
-    body;
+    `<span class="wm-h">${esc(ch.heading)}</span>` + body;
   $('#wmBody').scrollTop = 0;
   // 하이라이트된 첫 위치로 부드럽게
   const m = $('#wmBody mark');
