@@ -23,6 +23,14 @@ def test_by_symptoms_headache(built):
     assert sum(1 for h in hits[:5] if h.mun == "頭") >= 3
 
 
+def test_by_symptoms_chapter_level(built):
+    """門급 검색어(咳嗽 자체)도 해석되어 해당 門 처방을 반환."""
+    hits, unresolved, terms = Store().by_symptoms(["咳嗽"], k=10)
+    assert not unresolved
+    assert terms and any(t.startswith("門:") for t in terms)
+    assert sum(1 for h in hits if h.mun == "咳嗽") >= 8
+
+
 def test_get_prescription_roundtrip(built):
     d = Store().get_prescription("자음강화탕")
     assert d is not None

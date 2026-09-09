@@ -115,6 +115,12 @@ def build(db_path=config.SQLITE_PATH) -> BuildStats:
             grp = onto.nodes[s.term_id].group if s.term_id in onto.nodes else "?"
             symptom_rows.append((pid, s.term_id, s.surface, grp, s.source))
         st.n_symptom_rows += len(sym)
+        # 門급 상위 피처: 챕터명 자체를 저가중 term 으로 (咳嗽 등 門급 검색어 지원)
+        if rec.mun:
+            mun_term = f"門:{rec.mun}"
+            sym_vocab.add(mun_term)
+            symptom_rows.append((pid, mun_term, rec.mun, "門", "mun_chapter"))
+            st.n_symptom_rows += 1
 
         # ---- 참조 링크 ----
         is_ref = rec.is_reference_like or (n_h == 0 and bool(_REF_TARGET_RE.search(rec.raw_body)))
@@ -226,15 +232,26 @@ def _write_unmatched_md(ctr: Counter, onto: Ontology):
 
 def _write_mun_map(recs, locator: WonmunLocator):
     xml_muns = Counter(r.mun for r in recs)
-    md_muns = {h.mun for h in locator.headings}
-    rows = ["xml_mun,count,md_mun_guess,exact"]
+    # MD 門: 빈 문자열 제외, 공백 제거한 정규형으로 (원형, 정규형) 유지
+    md_muns = sorted({h.mun for h in locator.headings if h.mun})
+    md_norm = {m: m.replace(" ", "") for m in md_muns}
+    # 편(pyeon) 라벨도 참고 (탕액편/침구편 門)
+    rows = ["xml_mun,count,md_mun,match,note"]
     for mun, cnt in sorted(xml_muns.items(), key=lambda x: -x[1]):
-        guess = ""
-        exact = ""
-        for m in md_muns:
-            if mun and (mun in m or m in mun):
-                guess = m
-                exact = "1" if mun == m else ""
+        mn = (mun or "").replace(" ", "")
+        best, kind = "", "none"
+        # 1) 정규형 완전일치
+        for orig, norm in md_norm.items():
+            if mn and mn == norm:
+                best, kind = orig, "exact"
                 break
-        rows.append(f"{mun},{cnt},{guess},{exact}")
+        # 2) 포함관계 (XML 축약 門 ⊂ MD 전체 門, 또는 그 반대)
+        cands: list[str] = []
+        if not best:
+            cands = [o for o, nz in md_norm.items() if mn and (mn in nz or nz in mn)]
+            if cands:
+                best = min(cands, key=len)
+                kind = "substr"
+        note = "/".join(c for c in cands if c != best) if kind == "substr" else ""
+        rows.append(f"{mun},{cnt},{best},{kind},{note}")
     config.MUN_MAP_PATH.write_text("\n".join(rows) + "\n", encoding="utf-8")

@@ -61,6 +61,13 @@ _CORPUS_ONLY_HERBS = {
     "菉豆": "녹두", "綠豆": "녹두", "菉豆粉": "녹두",
 }
 
+# (c) 온톨로지 매핑을 의도적으로 덮어쓰는 강제 오버라이드 (마지막에 적용).
+#     근거: 生地黃(청열양혈)과 熟地黃(보혈자음)은 방제학상 전혀 다른 약. 온톨로지는
+#     生地黃을 '지황' 노드로 병합해 두어 임상 구분이 사라진다 → 生地黃을 분리한다.
+_HERB_OVERRIDE = {
+    "生地黄": "생지황", "生地黃": "생지황", "生乾地黄": "생지황", "鮮地黄": "생지황",
+}
+
 
 @dataclass
 class Node:
@@ -168,6 +175,10 @@ class Ontology:
             for hj, synth in _CORPUS_ONLY_HERBS.items():
                 lex.hanja.setdefault(fold(hj), synth)
                 self.corpus_only_ids.add(synth)
+            for hj, forced in _HERB_OVERRIDE.items():   # 강제 오버라이드 (덮어쓰기)
+                lex.hanja[fold(hj)] = forced
+                if forced not in self.nodes:
+                    self.corpus_only_ids.add(forced)
         lex.max_len = max((len(k) for k in lex.hanja), default=1)
         return lex
 

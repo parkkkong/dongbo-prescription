@@ -49,3 +49,11 @@ def test_manual_alias_resolves():
     assert lex.hanja.get(fold("南星")) == "천남성"
     # 코퍼스 전용 약재
     assert lex.hanja.get(fold("杜冲")) == "두충"
+
+
+def test_saengjihwang_split():
+    """生地黃(청열양혈)은 熟地黃/地黃과 별개 term 으로 분리."""
+    lex = Ontology.load().herb_lex
+    assert lex.hanja.get(fold("生地黃")) == "생지황"
+    assert lex.hanja.get(fold("熟地黃")) == "숙지황"
+    assert lex.hanja.get(fold("地黃")) == "지황"

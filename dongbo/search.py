@@ -70,7 +70,10 @@ class Store:
         t = fold(token).strip()
         if not t:
             return []
+        # 門급 상위어: 챕터 피처로 매핑 (+ 하위 vocab term 확장을 병행)
+        chapter = f"門:{t}"
         onto = self.onto
+        head = [chapter] if chapter in self.sym.index_of else []
         cands: list[tuple[str, int]] = []
         for tid in self.sym.index_of:
             node = onto.nodes.get(tid)
@@ -78,7 +81,7 @@ class Store:
             if any(t in fold(a) for a in als) or t in fold(tid):
                 cands.append((tid, node.count if node else 0))
         cands.sort(key=lambda x: -x[1])
-        return [c[0] for c in cands[:limit]]
+        return head + [c[0] for c in cands[:limit] if c[0] not in head]
 
     # ---- 검색 ----
     def by_herbs(self, tokens, weights=None, k=10) -> list[Hit]:

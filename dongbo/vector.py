@@ -15,7 +15,7 @@ import numpy as np
 
 from . import config
 
-_SOURCE_WEIGHT = {"indication": 1.0, "jeung": 0.7, "mun": 0.5}
+_SOURCE_WEIGHT = {"indication": 1.0, "jeung": 0.7, "mun": 0.5, "mun_chapter": 0.35}
 
 
 @dataclass
