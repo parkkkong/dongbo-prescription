@@ -34,7 +34,26 @@ document.addEventListener('DOMContentLoaded', () => {
   wireHerbs();
   loadCorpus();
   loadTree();
+  bootFromUrl();
 });
+
+/* URL 딥링크: ?symptoms=A,B / ?herbs=A,B / ?name=X / ?p=<id> / ?herb=<token> / ?view=stats */
+function bootFromUrl() {
+  const u = new URLSearchParams(location.search);
+  const go = v => $(`.view[data-view="${v}"]`).click();
+  if (u.get('view') === 'stats') return go('stats');
+  if (u.get('herb')) { go('herbs'); return showHerb(u.get('herb')); }
+  if (u.get('p')) return openDetail(u.get('p'));
+  for (const [mode, key] of [['symptoms', 'symptoms'], ['herbs', 'herbs'], ['name', 'name']]) {
+    const raw = u.get(key);
+    if (raw == null) continue;
+    $(`.seg-b[data-mode="${mode}"]`).click();
+    S.chips = raw.split(',').map(x => x.trim()).filter(Boolean);
+    renderChips();
+    setTimeout(runSearch, 60);
+    return;
+  }
+}
 
 async function loadCorpus() {
   try {

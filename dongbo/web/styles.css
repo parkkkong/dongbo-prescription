@@ -2,22 +2,22 @@
    원칙: 모노스페이스 / 1px 보더 / 라운드·그림자·그라디언트·이모지 없음 / 고밀도 */
 
 :root {
-  --bg:        #08090b;
-  --bg-1:      #0d0f12;
-  --bg-2:      #12151a;
-  --bg-3:      #171b21;
-  --line:      #20262e;
-  --line-2:    #2b333d;
-  --ink:       #c6ccd4;
-  --ink-hi:    #eef1f4;
-  --ink-mut:   #6b7480;
-  --ink-dim:   #4a525c;
-  --cyan:      #35c2e6;
-  --cyan-dim:  #1c6b80;
-  --amber:     #e0a338;
-  --green:     #45c98a;
-  --red:       #e0603a;
-  --violet:    #9a86e0;
+  --bg:        #0a0c10;
+  --bg-1:      #10131a;
+  --bg-2:      #171b24;
+  --bg-3:      #1f2430;
+  --line:      #2a313d;
+  --line-2:    #3a4351;
+  --ink:       #d3d9e1;
+  --ink-hi:    #f2f5f8;
+  --ink-mut:   #838d9b;
+  --ink-dim:   #5b6572;
+  --cyan:      #3fcbef;
+  --cyan-dim:  #256f85;
+  --amber:     #e8ad45;
+  --green:     #4fd598;
+  --red:       #e86a45;
+  --violet:    #a794ec;
 
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", "Menlo",
           "Consolas", "D2Coding", "Noto Sans Mono CJK KR", "Nanum Gothic Coding", monospace;
@@ -270,7 +270,7 @@ input { width: 100%; }
 .rrow .rname { overflow: hidden; }
 .rrow .rname .ko { color: var(--ink-hi); }
 .rrow .rname .hj { color: var(--ink-mut); margin-left: 6px; }
-.rrow .rname .loc { display: block; font-size: var(--fs-s); color: var(--ink-dim); margin-top: 1px; }
+.rrow .rname .loc { display: block; font-size: var(--fs-s); color: var(--ink-mut); margin-top: 1px; }
 .rrow .rbar { width: 60px; height: 3px; background: var(--bg-3); }
 .rrow .rbar > i { display: block; height: 100%; background: var(--green); }
 .rrow.ref .ko::after { content: " ·참조"; color: var(--violet); font-size: var(--fs-s); }
@@ -288,7 +288,7 @@ input { width: 100%; }
 
 .htable { width: 100%; border-collapse: collapse; font-size: var(--fs-s); }
 .htable th {
-  text-align: left; color: var(--ink-dim); font-weight: 400; letter-spacing: 1px;
+  text-align: left; color: var(--ink-mut); font-weight: 400; letter-spacing: 1px;
   padding: 4px 8px; border-bottom: 1px solid var(--line-2);
 }
 .htable td { padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -323,7 +323,7 @@ input { width: 100%; }
 .stat-cell .n { font-size: 22px; color: var(--ink-hi); }
 .stat-cell .l { font-size: var(--fs-s); letter-spacing: 1px; color: var(--ink-mut); margin-top: 3px; }
 .stat-h { font-size: var(--fs-s); letter-spacing: 3px; color: var(--ink-mut); margin: 0 0 10px; }
-.kv { display: grid; grid-template-columns: 200px 1fr; gap: 2px 14px; font-size: var(--fs-s); margin-bottom: 22px; }
+.kv { display: grid; grid-template-columns: 280px 1fr; gap: 4px 14px; font-size: var(--fs-s); margin-bottom: 22px; }
 .kv dt { color: var(--ink-mut); }
 .kv dd { color: var(--ink); }
 .kv dd .g { color: var(--green); }

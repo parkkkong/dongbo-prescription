@@ -22,7 +22,8 @@ class Hit:
 
 class Store:
     def __init__(self, db_path=config.SQLITE_PATH):
-        self.con = sqlite3.connect(db_path)
+        # check_same_thread=False: 읽기 전용 쿼리라 스레드풀(uvicorn) 에서 공유 안전
+        self.con = sqlite3.connect(db_path, check_same_thread=False)
         self.con.row_factory = sqlite3.Row
         self.herb = Space.load("herbs", config.HERB_MATRIX_PATH, config.VOCAB_HERBS_PATH)
         self.sym = Space.load("symptoms", config.SYMPTOM_MATRIX_PATH, config.VOCAB_SYMPTOMS_PATH)
