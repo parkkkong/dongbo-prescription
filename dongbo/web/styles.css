@@ -283,9 +283,11 @@ input { width: 100%; }
 /* detail */
 .detail { padding: 0; }
 .dsec { border-bottom: 1px solid var(--line); padding: 12px 16px; }
-.dtitle { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
-.dtitle .ko { font-size: var(--fs-l); color: var(--ink-hi); }
-.dtitle .hj { color: var(--ink-mut); }
+.dtitle { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.dtitle .ko { font-size: 23px; color: var(--ink-hi); letter-spacing: .5px; }
+.dtitle .hj { font-size: var(--fs-l); color: var(--ink-mut); }
+.wm-link { cursor: pointer; color: var(--cyan); }
+.wm-link:hover { text-decoration: underline; }
 .dmeta { font-size: var(--fs-s); color: var(--ink-dim); }
 .dmeta b { color: var(--ink-mut); font-weight: 400; }
 .dlabel { font-size: var(--fs-s); letter-spacing: 2px; color: var(--ink-mut); margin-bottom: 6px; }
@@ -328,6 +330,34 @@ input { width: 100%; }
 
 .pill-mini { border: 1px solid var(--line-2); padding: 1px 6px; font-size: var(--fs-s); color: var(--ink-mut); }
 .warn { color: var(--red); }
+
+/* ---------- 원문 모달 ---------- */
+.modal {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(4, 6, 10, .74);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal[hidden] { display: none; }
+.modal-box {
+  width: min(940px, 88vw); height: min(82vh, 940px);
+  background: var(--bg-1); border: 1px solid var(--line-2);
+  display: flex; flex-direction: column;
+}
+.modal-head {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; border-bottom: 1px solid var(--line);
+  font-size: var(--fs-s); letter-spacing: 1px; color: var(--ink-mut);
+}
+.modal-head button { font-size: 22px; line-height: 1; color: var(--ink-mut); padding: 0 6px; }
+.modal-head button:hover { color: var(--red); }
+.modal-body {
+  flex: 1 1 auto; overflow: auto; padding: 18px 22px;
+  white-space: pre-wrap; word-break: break-word;
+  color: var(--ink); font-size: var(--fs-l); line-height: 1.85;
+}
+.modal-body mark { background: rgba(224,163,56,.22); color: var(--amber); padding: 0 2px; }
+.modal-body .wm-h { display: block; color: var(--ink-hi); font-size: 20px; margin-bottom: 12px; letter-spacing: 1px; }
+.modal-body .wm-meta { display: block; color: var(--ink-dim); font-size: var(--fs-s); margin-bottom: 14px; }
 
 @media (max-width: 1080px) {
   .layout { grid-template-columns: 220px 1fr; }

@@ -100,6 +100,15 @@ def api_eval():
     return self_rank_eval()
 
 
+@app.get("/api/wonmun")
+def api_wonmun(line: int):
+    from .wonmun import chunk_at
+    ch = chunk_at(line)
+    if ch is None:
+        raise HTTPException(404, "원문 청크를 찾지 못했습니다")
+    return ch
+
+
 @app.get("/api/unmatched")
 def api_unmatched():
     from .config import UNMATCHED_MD_PATH

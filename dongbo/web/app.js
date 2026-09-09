@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
   wireNav();
   wireSearch();
   wireHerbs();
+  initWonmun();
   loadCorpus();
   loadTree();
   bootFromUrl();
@@ -41,6 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function bootFromUrl() {
   const u = new URLSearchParams(location.search);
   const go = v => $(`.view[data-view="${v}"]`).click();
+  if (u.get('wm')) setTimeout(() => openWonmun(+u.get('wm'), u.get('wmname') || ''), 200);
   if (u.get('view') === 'stats') return go('stats');
   if (u.get('herb')) { go('herbs'); return showHerb(u.get('herb')); }
   if (u.get('p')) return openDetail(u.get('p'));
@@ -334,7 +336,11 @@ async function openDetail(id) {
       <div class="dtitle"><span class="ko">${esc(p.name_ko)}</span><span class="hj">${esc(p.name_hanja || '')}</span></div>
       <div class="dmeta"><b>《</b>${esc(p.mun)} ː ${esc(p.jeung)}<b>》</b> &nbsp; <b>출전</b> ${esc(p.source_ref || '—')}
         ${p.is_reference ? ' &nbsp; <span class="pill-mini">참조 전용</span>' : ''}</div>
-      <div class="dmeta" style="margin-top:3px"><b>원문</b> ${esc(p.source_location || '—')}</div>
+      <div class="dmeta" style="margin-top:3px"><b>원문</b> ${
+        p.source_md_line
+          ? `<span class="wm-link" data-line="${p.source_md_line}" data-name="${esc(p.name_hanja || '')}">${esc(p.source_location || '—')} ▸ 조문 보기</span>`
+          : esc(p.source_location || '—')
+      }</div>
     </div>
     <div class="dsec"><div class="dlabel">적응증</div><div class="dtext">${esc(p.indication_text || '—')}</div></div>
     ${p.prep_method ? `<div class="dsec"><div class="dlabel">조제법</div><div class="dtext">${esc(p.prep_method)}</div></div>` : ''}
@@ -346,6 +352,8 @@ async function openDetail(id) {
   `;
 
   bindLinkLines(d);
+  const wm = $('.wm-link', d);
+  if (wm) wm.addEventListener('click', () => openWonmun(+wm.dataset.line, wm.dataset.name));
 
   // 유사 처방: 버튼 없이 기본 출력
   try {
@@ -368,6 +376,38 @@ async function openByName(name) {
     const r = await api('/api/suggest?kind=prescription&q=' + encodeURIComponent(name));
     if (r[0]) openDetail(r[0].value);
   } catch {}
+}
+
+/* ================= 원문 조문 모달 ================= */
+function initWonmun() {
+  const modal = $('#wmModal');
+  const close = () => { modal.hidden = true; };
+  $('#wmClose').addEventListener('click', close);
+  modal.addEventListener('mousedown', e => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) close(); });
+}
+
+async function openWonmun(line, nameHanja) {
+  const modal = $('#wmModal');
+  $('#wmTitle').textContent = '원문 조문';
+  $('#wmBody').innerHTML = '<div class="empty">LOADING…</div>';
+  modal.hidden = false;
+  let ch;
+  try { ch = await api('/api/wonmun?line=' + line); }
+  catch { $('#wmBody').innerHTML = '<div class="empty warn">원문을 불러오지 못했습니다.</div>'; return; }
+  $('#wmTitle').textContent = `원문 · ${ch.heading}`;
+  let body = esc(ch.text);
+  if (nameHanja) {
+    body = body.split(esc(nameHanja)).join(`<mark>${esc(nameHanja)}</mark>`);
+  }
+  $('#wmBody').innerHTML =
+    `<span class="wm-h">${esc(ch.heading)}</span>` +
+    `<span class="wm-meta">${esc(ch.path)} · line ${ch.start_line}–${ch.end_line}</span>` +
+    body;
+  $('#wmBody').scrollTop = 0;
+  // 하이라이트된 첫 위치로 부드럽게
+  const m = $('#wmBody mark');
+  if (m) m.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
 /* ================= 약재 사전 ================= */

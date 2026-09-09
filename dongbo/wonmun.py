@@ -12,6 +12,33 @@ from .config import WONMUN_MD_PATH
 from .normalize import fold
 
 _H_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$", re.M)
+_HEAD_LINE_RE = re.compile(r"^#{1,6}\s+\S")
+
+
+def chunk_at(line: int, path=WONMUN_MD_PATH, max_lines: int = 600) -> dict | None:
+    """MD 의 `line`(1-index)에 있는 조문 헤딩부터 다음 헤딩 직전까지의 청크."""
+    if line is None or line < 1 or not path.exists():
+        return None
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if line > len(lines):
+        return None
+    start = line - 1
+    # 시작 줄이 헤딩이 아니면 위로 올라가 가장 가까운 헤딩을 찾음
+    while start > 0 and not _HEAD_LINE_RE.match(lines[start]):
+        start -= 1
+    heading = lines[start].lstrip("#").strip()
+    end = start + 1
+    while end < len(lines) and (end - start) < max_lines and not _HEAD_LINE_RE.match(lines[end]):
+        end += 1
+    body = "\n".join(lines[start + 1:end])
+    body = re.sub(r"```.*?```", "", body, flags=re.S).strip()   # yaml/코드 펜스 제거
+    return {
+        "path": path.name,
+        "start_line": start + 1,
+        "end_line": end,
+        "heading": heading,
+        "text": body,
+    }
 
 
 @dataclass
