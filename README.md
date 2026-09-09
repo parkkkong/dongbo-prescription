@@ -83,6 +83,23 @@ uv pip install numpy faiss-cpu fastapi uvicorn pytest
 
 ## 테스트
 
+**반드시 venv 에서 실행** (numpy·faiss 필요):
+
 ```bash
 .venv/bin/python -m pytest -q
 ```
+
+`moai gate` (git pre-commit) 는 시스템 pytest 를 쓰므로 `.moai/config/sections/gate.yaml`
+에서 `pytest` 스텝을 껐다. 커밋 전 테스트는 위 명령으로 직접 확인한다.
+
+## CLI 요약
+
+| 명령 | 설명 |
+|---|---|
+| `dongbo build` | XML→DB→벡터 전체 빌드 + self-rank 평가 + `logs/build_log.md` |
+| `dongbo show <id\|이름>` | 처방 상세 (약재·용량·병증·원문위치·링크) |
+| `dongbo herbs <한자…>` | 약재 → 처방 검색 |
+| `dongbo symptoms <한자…>` | 병증 → 처방 검색 (門급 상위어도 지원) |
+| `dongbo herb <약재>` | 약재 메타데이터 (한자·이명·기원·분류) |
+| `dongbo similar <id\|이름>` | 유사 처방 |
+| `dongbo stats` / `dongbo eval` | DB 통계 / 회귀 평가 |
